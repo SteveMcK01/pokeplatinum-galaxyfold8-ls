@@ -17,6 +17,7 @@
 #include "encounter.h"
 #include "field/field_system.h"
 #include "field_battle_data_transfer.h"
+#include "field_overworld_state.h"
 #include "map_header.h"
 #include "map_object.h"
 #include "map_tile_behavior.h"
@@ -27,6 +28,7 @@
 #include "pokemon.h"
 #include "savedata.h"
 #include "system.h"
+#include "system_flags.h"
 #include "terrain_collision_manager.h"
 
 typedef struct OverworldWildSlot {
@@ -406,11 +408,20 @@ static void TriggerSlotEncounter(FieldSystem *fieldSystem, int slotIdx)
     }
     DespawnSlot(fieldSystem->mapObjMan, slotIdx);
 
-    if (Party_GetCurrentCount(SaveData_GetParty(fieldSystem->saveData)) == 0) {
+    if (fieldSystem->saveData == NULL || Party_GetCurrentCount(SaveData_GetParty(fieldSystem->saveData)) == 0) {
         return;
     }
 
-    FieldBattleDTO *dto = FieldBattleDTO_New(HEAP_ID_FIELD2, BATTLE_TYPE_WILD_MON);
+    FieldBattleDTO *dto;
+    if (SystemFlag_CheckSafariGameActive(SaveData_GetVarsFlags(fieldSystem->saveData))) {
+        u16 *safariBalls = FieldOverworldState_GetSafariBallCount(SaveData_GetFieldOverworldState(fieldSystem->saveData));
+        dto = FieldBattleDTO_NewSafari(HEAP_ID_FIELD2, safariBalls != NULL ? *safariBalls : 0);
+    } else {
+        dto = FieldBattleDTO_New(HEAP_ID_FIELD2, BATTLE_TYPE_WILD_MON);
+    }
+    if (dto == NULL) {
+        return;
+    }
     FieldBattleDTO_Init(dto, fieldSystem);
     CreateWildMon_Scripted(fieldSystem, species, level, dto);
 
@@ -497,7 +508,8 @@ BOOL OverworldWild_TryInteract(FieldSystem *fieldSystem, MapObject *targetObj)
 void OverworldWild_Update(FieldSystem *fieldSystem)
 {
     if (fieldSystem == NULL || fieldSystem->location == NULL ||
-        fieldSystem->playerAvatar == NULL || fieldSystem->mapObjMan == NULL) {
+        fieldSystem->playerAvatar == NULL || fieldSystem->mapObjMan == NULL ||
+        fieldSystem->saveData == NULL || fieldSystem->mapHeaderData == NULL) {
         return;
     }
 

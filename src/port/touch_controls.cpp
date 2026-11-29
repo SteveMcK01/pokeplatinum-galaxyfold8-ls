@@ -870,7 +870,7 @@ static void DrawFullScreenBattleOverlay(ImDrawList *dl, const ImVec2 &disp, floa
 
         const char *lbl0 = menu.safari ? "SAFARI BALL" : "FIGHT";
         const char *lbl1 = menu.safari ? "BAIT" : "BAG";
-        const char *lbl2 = menu.safari ? "ROCK" : "POKEMON";
+        const char *lbl2 = menu.safari ? "MUD" : "POKEMON";
         const char *lbl3 = menu.cancel ? "BACK" : "RUN";
 
         // Top-Left: FIGHT (button 0)

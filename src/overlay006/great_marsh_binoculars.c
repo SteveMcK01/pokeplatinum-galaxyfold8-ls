@@ -2,7 +2,11 @@
 
 #include <nitro.h>
 #include <string.h>
+#ifdef SDK_PORT
+#include <stdlib.h>
+#endif
 
+#include "constants/species.h"
 #include "generated/map_headers.h"
 
 #include "field/field_system.h"
@@ -27,6 +31,9 @@ int GreatMarshBinoculars_GetMonSpecies(FieldSystem *fieldSystem)
     int encounterTable[MAX_GRASS_ENCOUNTERS];
 
     WildEncounters *encounterData = MapHeaderData_GetWildEncounters(fieldSystem);
+    if (encounterData == NULL) {
+        return SPECIES_WOOPER;
+    }
 
     for (u8 i = 0; i < MAX_GRASS_ENCOUNTERS; i++) {
         encounterTable[i] = encounterData->grassEncounters.encounters[i].species;
@@ -48,6 +55,28 @@ GreatMarshBinoculars *GreatMarshBinoculars_InitData(const enum HeapID heapID, Fi
     binocularsData->fieldSystem = fieldSystem;
 
     u8 randIndex;
+#ifdef SDK_PORT
+    u32 size = 0;
+    BinocularCoords *coordData = NARC_PortReadMember(NARC_INDEX_ARC__ENCDATA_EX, 11, &size);
+    u32 coordCount = (coordData != NULL) ? (size / sizeof(BinocularCoords)) : 0;
+
+    for (i = 0; i < BINOCULARS_CYCLE_COUNT; i++) {
+        if (coordCount > 0) {
+            u32 mod = coordCount < 36 ? coordCount : 36;
+            randIndex = (u8)LCRNG_RandMod(mod);
+            binocularsData->coordsList[i].x = coordData[randIndex].x;
+            binocularsData->coordsList[i].z = coordData[randIndex].z;
+        } else {
+            binocularsData->coordsList[i].x = PlayerAvatar_GetXPos(fieldSystem->playerAvatar);
+            binocularsData->coordsList[i].z = PlayerAvatar_GetZPos(fieldSystem->playerAvatar);
+        }
+    }
+
+    binocularsData->coordsList[BINOCULARS_CYCLE_COUNT].x = PlayerAvatar_GetXPos(fieldSystem->playerAvatar);
+    binocularsData->coordsList[BINOCULARS_CYCLE_COUNT].z = PlayerAvatar_GetZPos(fieldSystem->playerAvatar);
+    binocularsData->lookoutMapHeaderID = fieldSystem->location->mapHeaderID;
+    free(coordData);
+#else
     BinocularCoords *coordData = NARC_AllocAtEndAndReadWholeMemberByIndexPair(NARC_INDEX_ARC__ENCDATA_EX, 11, HEAP_ID_FIELD1);
 
     for (i = 0; i < BINOCULARS_CYCLE_COUNT; i++) {
@@ -60,6 +89,7 @@ GreatMarshBinoculars *GreatMarshBinoculars_InitData(const enum HeapID heapID, Fi
     binocularsData->coordsList[BINOCULARS_CYCLE_COUNT].z = PlayerAvatar_GetZPos(fieldSystem->playerAvatar);
     binocularsData->lookoutMapHeaderID = fieldSystem->location->mapHeaderID;
     Heap_Free(coordData);
+#endif
 
     return binocularsData;
 }

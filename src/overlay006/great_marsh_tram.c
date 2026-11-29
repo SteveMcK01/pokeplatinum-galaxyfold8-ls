@@ -198,8 +198,16 @@ static BOOL MoveTram(FieldTask *taskMan)
     switch (task->state) {
     case 0: {
         MapProp *mapProp = MapPropManager_FindLoadedPropByModelID(fieldSystem->mapPropManager, great_marsh_train_nsbmd);
+        if (mapProp == NULL) {
+            task->state = 5;
+            break;
+        }
         NNSG3dRenderObj *renderObj = MapProp_GetRenderObj(mapProp);
         NNSG3dResFileHeader **modelFile = AreaDataManager_GetMapPropModelFile(great_marsh_train_nsbmd, fieldSystem->areaDataManager);
+        if (modelFile == NULL || *modelFile == NULL) {
+            task->state = 5;
+            break;
+        }
         NNSG3dResMdl *model = NNS_G3dGetMdlByIdx(NNS_G3dGetMdlSet(*modelFile), 0);
 
         MapPropOneShotAnimationManager_LoadPropAnimations(fieldSystem->mapPropAnimMan, fieldSystem->mapPropOneShotAnimMan, GREAT_MARSH_TRAM_ANIMATION_TAG, great_marsh_train_nsbmd, renderObj, model, AreaDataManager_GetMapPropTexture(fieldSystem->areaDataManager), 1, -1, FALSE);
@@ -220,6 +228,10 @@ static BOOL MoveTram(FieldTask *taskMan)
         break;
     case 3: {
         MapProp *tram = MapPropManager_FindLoadedPropByModelID(fieldSystem->mapPropManager, great_marsh_train_nsbmd);
+        if (tram == NULL) {
+            task->state++;
+            break;
+        }
         VecFx32 tramPosition;
         tramPosition = MapProp_GetPosition(tram);
 

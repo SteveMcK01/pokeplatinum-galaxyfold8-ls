@@ -817,7 +817,8 @@ void Gear_GetArea(GearArea *out)
 {
     memset(out, 0, sizeof(*out));
     FieldSystem *fieldSystem = DEBUG_GetFieldSystem();
-    if (fieldSystem == NULL || fieldSystem->location == NULL || fieldSystem->mapHeaderData == NULL) {
+    if (fieldSystem == NULL || fieldSystem->location == NULL || fieldSystem->mapHeaderData == NULL
+        || fieldSystem->saveData == NULL) {
         return;
     }
 
@@ -829,8 +830,8 @@ void Gear_GetArea(GearArea *out)
         out->radarChain = GetChainCount(fieldSystem);
     }
 
-    if (MapHeader_HasWildEncounters(out->mapHeaderID)) {
-        const WildEncounters *data = MapHeaderData_GetWildEncounters(fieldSystem);
+    const WildEncounters *data = MapHeader_HasWildEncounters(out->mapHeaderID) ? MapHeaderData_GetWildEncounters(fieldSystem) : NULL;
+    if (data != NULL) {
 
         // A GBA game in the slot (port/gba_slot.h) takes the two 4% slots, once the player has
         // the National Pokedex (WildEncounters_ReplaceDualSlotEncounters)

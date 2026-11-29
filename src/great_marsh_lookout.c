@@ -82,14 +82,16 @@ static BOOL Task_GreatMarshLookout(FieldTask *taskMan)
         lookout->state = 4;
         break;
     case 4: {
-        MapObject *playerAvatar = PlayerAvatar_GetMapObject(fieldSystem->playerAvatar);
+        MapObject *playerAvatar = fieldSystem->playerAvatar != NULL ? PlayerAvatar_GetMapObject(fieldSystem->playerAvatar) : NULL;
 
         lookout->numCycles++;
 
         if (lookout->numCycles <= BINOCULARS_CYCLE_COUNT) {
             int species = GreatMarshBinoculars_GetMonSpecies(fieldSystem);
 
-            MapObject_SetHidden(playerAvatar, 1);
+            if (playerAvatar != NULL) {
+                MapObject_SetHidden(playerAvatar, 1);
+            }
             GreatMarshLookout_CreateMonSprite(lookout->spriteResources, species);
             GreatMarshLookout_ShowMonSprite(lookout->spriteResources);
             lookout->timer = 0;
@@ -97,7 +99,9 @@ static BOOL Task_GreatMarshLookout(FieldTask *taskMan)
             sub_02056B30(taskMan, 3, 17, 0xffff, 0x0, 6, 1, HEAP_ID_FIELD2);
             lookout->state = 5;
         } else {
-            MapObject_SetHidden(playerAvatar, 0);
+            if (playerAvatar != NULL) {
+                MapObject_SetHidden(playerAvatar, 0);
+            }
             FieldTransition_FadeIn(taskMan);
             lookout->state = 8;
         }

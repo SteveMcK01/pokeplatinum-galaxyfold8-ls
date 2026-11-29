@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "constants/contests.h"
+#include "constants/moves.h"
 #include "constants/pokemon.h"
 #include "generated/pokemon_types.h"
 
@@ -134,8 +135,8 @@ static void MoveReminder_ListMenuPrintCallback(ListMenu *menu, u32 move, u8 yOff
 static void MoveReminder_ListMenuCursorCallback(ListMenu *menu, u64 move, u8 onInit);
 static void MoveReminder_ListMenuPrintCallback(ListMenu *menu, u64 move, u8 yOffset);
 #endif
-static void MoveReminder_DrawBattleMovesText(MoveReminderController *controller, u32 move);
-static void MoveReminder_DrawContestMovesText(MoveReminderController *controller, u32 move);
+static void MoveReminder_DrawBattleMovesText(MoveReminderController *controller, list_index_t move);
+static void MoveReminder_DrawContestMovesText(MoveReminderController *controller, list_index_t move);
 static void MoveReminder_DrawAppealPointHearts(MoveReminderController *controller, u16 move);
 static void MoveReminder_SetStringTemplate(MoveReminderController *controller, u32 str);
 static void MoveReminder_SetMessageBoxText(MoveReminderController *controller, u32 str);
@@ -1154,7 +1155,7 @@ static void MoveReminder_ListMenuPrintCallback(ListMenu *menu, u64 index, u8 yOf
     return;
 }
 
-static void MoveReminder_DrawBattleMovesText(MoveReminderController *controller, u32 move)
+static void MoveReminder_DrawBattleMovesText(MoveReminderController *controller, list_index_t move)
 {
     Window_FillTilemap(&controller->windows[MOVE_REMINDER_WIN_MOVE_BATTLE_DESCRIPTION], 0);
     Window_FillTilemap(&controller->windows[MOVE_REMINDER_WIN_MOVE_POWER], 0);
@@ -1162,8 +1163,9 @@ static void MoveReminder_DrawBattleMovesText(MoveReminderController *controller,
     Window_FillTilemap(&controller->windows[MOVE_REMINDER_WIN_MOVE_PP], 0);
     ManagedSprite_SetDrawFlag(controller->managedSprites[MOVE_REMINDER_SPRITE_CATEGORY], FALSE);
 
-    if (move != MENU_CANCEL) {
-        u32 power = MoveTable_LoadParam(move, MOVEATTRIBUTE_POWER);
+    if (move != MENU_CANCEL && move != LEVEL_UP_MOVESET_TERMINATOR && move > MOVE_NONE && move < MAX_MOVES) {
+        u16 moveID = (u16)move;
+        u32 power = MoveTable_LoadParam(moveID, MOVEATTRIBUTE_POWER);
         if (power <= 1) {
             MessageLoader_GetString(controller->messageLoader, MoveReminder_Text_Dashes, controller->string);
         } else {
@@ -1171,7 +1173,7 @@ static void MoveReminder_DrawBattleMovesText(MoveReminderController *controller,
         }
         MoveReminder_DrawText(controller, MOVE_REMINDER_WIN_MOVE_POWER, FONT_SYSTEM, TEXT_COLOR(1, 2, 0), ALIGN_CENTER);
 
-        u32 accuracy = MoveTable_LoadParam(move, MOVEATTRIBUTE_ACCURACY);
+        u32 accuracy = MoveTable_LoadParam(moveID, MOVEATTRIBUTE_ACCURACY);
         if (accuracy == 0) {
             MessageLoader_GetString(controller->messageLoader, MoveReminder_Text_Dashes, controller->string);
         } else {
@@ -1179,16 +1181,16 @@ static void MoveReminder_DrawBattleMovesText(MoveReminderController *controller,
         }
         MoveReminder_DrawText(controller, MOVE_REMINDER_WIN_MOVE_ACCURACY, FONT_SYSTEM, TEXT_COLOR(1, 2, 0), ALIGN_CENTER);
 
-        u32 pp = MoveTable_CalcMaxPP(move, 0);
+        u32 pp = MoveTable_CalcMaxPP(moveID, 0);
         MoveReminder_FormatNumber(controller, MoveReminder_Text_PpValue, pp, 2, PADDING_MODE_NONE);
         MoveReminder_DrawText(controller, MOVE_REMINDER_WIN_MOVE_PP, FONT_SYSTEM, TEXT_COLOR(1, 2, 0), ALIGN_CENTER);
 
         MessageLoader *moveDescLoader = MessageLoader_Init(MSG_LOADER_LOAD_ON_DEMAND, NARC_INDEX_MSGDATA__PL_MSG, TEXT_BANK_MOVE_DESCRIPTIONS, HEAP_ID_MOVE_REMINDER);
-        MessageLoader_GetString(moveDescLoader, move, controller->string);
+        MessageLoader_GetString(moveDescLoader, moveID, controller->string);
         MoveReminder_DrawText(controller, MOVE_REMINDER_WIN_MOVE_BATTLE_DESCRIPTION, FONT_SYSTEM, TEXT_COLOR(1, 2, 0), ALIGN_LEFT);
 
         MessageLoader_Free(moveDescLoader);
-        MoveReminder_DrawCategoryIcon(controller, move);
+        MoveReminder_DrawCategoryIcon(controller, moveID);
         ManagedSprite_SetDrawFlag(controller->managedSprites[MOVE_REMINDER_SPRITE_CATEGORY], TRUE);
         Window_ScheduleCopyToVRAM(&controller->windows[MOVE_REMINDER_WIN_LABEL_CATEGORY]);
         Window_ScheduleCopyToVRAM(&controller->windows[MOVE_REMINDER_WIN_LABEL_POWER]);
@@ -1207,18 +1209,19 @@ static void MoveReminder_DrawBattleMovesText(MoveReminderController *controller,
     Window_ScheduleCopyToVRAM(&controller->windows[MOVE_REMINDER_WIN_MOVE_PP]);
 }
 
-static void MoveReminder_DrawContestMovesText(MoveReminderController *controller, u32 move)
+static void MoveReminder_DrawContestMovesText(MoveReminderController *controller, list_index_t move)
 {
     Window_FillTilemap(&controller->windows[MOVE_REMINDER_WIN_MOVE_CONTEST_DESCRIPTION], 0);
 
-    if (move != MENU_CANCEL) {
-        u32 entryID = sub_0209577C(MoveTable_LoadParam(move, MOVEATTRIBUTE_CONTEST_EFFECT));
+    if (move != MENU_CANCEL && move != LEVEL_UP_MOVESET_TERMINATOR && move > MOVE_NONE && move < MAX_MOVES) {
+        u16 moveID = (u16)move;
+        u32 entryID = sub_0209577C(MoveTable_LoadParam(moveID, MOVEATTRIBUTE_CONTEST_EFFECT));
         MessageLoader *moveDescLoader = MessageLoader_Init(MSG_LOADER_PRELOAD_ENTIRE_BANK, NARC_INDEX_MSGDATA__PL_MSG, TEXT_BANK_CONTEST_EFFECTS, HEAP_ID_MOVE_REMINDER);
 
         MessageLoader_GetString(moveDescLoader, entryID, controller->string);
         Text_AddPrinterWithParamsAndColor(&controller->windows[MOVE_REMINDER_WIN_MOVE_CONTEST_DESCRIPTION], FONT_SYSTEM, controller->string, 0, 0, TEXT_SPEED_NO_TRANSFER, TEXT_COLOR(1, 2, 0), NULL);
         MessageLoader_Free(moveDescLoader);
-        MoveReminder_DrawAppealPointHearts(controller, (u16)move);
+        MoveReminder_DrawAppealPointHearts(controller, moveID);
         Window_ScheduleCopyToVRAM(&controller->windows[MOVE_REMINDER_WIN_LABEL_APPEAL_PTS]);
     } else {
         MoveReminder_DrawAppealPointHearts(controller, LEVEL_UP_MOVESET_TERMINATOR);
@@ -1320,7 +1323,16 @@ static void MoveReminder_SetStringTemplate(MoveReminderController *controller, u
 
 static u16 MoveReminder_GetSelectedMove(MoveReminderController *controller)
 {
-    return controller->data->moves[controller->data->listPos + controller->data->cursorPos];
+    if (controller->data->moves == NULL) {
+        return LEVEL_UP_MOVESET_TERMINATOR;
+    }
+
+    u32 idx = controller->data->listPos + controller->data->cursorPos;
+    if (idx >= controller->numMoves) {
+        return LEVEL_UP_MOVESET_TERMINATOR;
+    }
+
+    return controller->data->moves[idx];
 }
 
 static u16 MoveReminder_GetForgottenMove(MoveReminderController *controller)
@@ -1546,6 +1558,10 @@ static void MoveReminder_LoadSpriteResources(MoveReminderController *controller,
 
 static void MoveReminder_DrawTypeIcon(MoveReminderController *controller, u16 move, u16 index)
 {
+    if (move == MOVE_NONE || move >= MAX_MOVES) {
+        return;
+    }
+
     u32 type = (controller->data->showingContest == 0)
         ? MoveTable_LoadParam(move, MOVEATTRIBUTE_TYPE)
         : MoveTable_LoadParam(move, MOVEATTRIBUTE_CONTEST_TYPE) + 18;
@@ -1625,6 +1641,10 @@ static void MoveReminder_Scroll(MoveReminderController *controller, u16 prevList
 
 static void MoveReminder_DrawCategoryIcon(MoveReminderController *controller, u16 move)
 {
+    if (move == MOVE_NONE || move >= MAX_MOVES) {
+        return;
+    }
+
     u32 category = MoveTable_LoadParam(move, MOVEATTRIBUTE_CLASS);
 
     SpriteSystem_ReplaceCharResObj(controller->spriteSystem, controller->spriteManager, CategoryIcon_GetNARC(), CategoryIcon_GetChar(category), 1, 47275);

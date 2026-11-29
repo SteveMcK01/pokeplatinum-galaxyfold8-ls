@@ -81,6 +81,11 @@ ALIGN_4 static const u8 sMoveCategoryIconPaletteIndex[] = {
 u32 TypeIcon_GetChar(enum PokemonType moveType)
 {
     GF_ASSERT(moveType < NELEMS(sMoveTypeIconIndex));
+#ifdef SDK_PORT
+    if ((u32)moveType >= NELEMS(sMoveTypeIconIndex)) {
+        moveType = TYPE_NORMAL;
+    }
+#endif
     return sMoveTypeIconIndex[moveType];
 }
 
@@ -102,6 +107,11 @@ u32 TypeIcon_GetAnim(void)
 u8 TypeIcon_GetPltt(enum PokemonType moveType)
 {
     GF_ASSERT(moveType < NELEMS(sMoveTypeIconPaletteIndex));
+#ifdef SDK_PORT
+    if ((u32)moveType >= NELEMS(sMoveTypeIconPaletteIndex)) {
+        moveType = TYPE_NORMAL;
+    }
+#endif
     return sMoveTypeIconPaletteIndex[moveType];
 }
 
@@ -167,12 +177,22 @@ void TypeIcon_DeleteSprite(ManagedSprite *managedSprite)
 u32 CategoryIcon_GetChar(enum MoveClass moveCat)
 {
     GF_ASSERT(moveCat < NELEMS(sMoveCategoryIconIndex));
+#ifdef SDK_PORT
+    if ((u32)moveCat >= NELEMS(sMoveCategoryIconIndex)) {
+        moveCat = CLASS_PHYSICAL;
+    }
+#endif
     return sMoveCategoryIconIndex[moveCat];
 }
 
 u8 CategoryIcon_GetPltt(enum MoveClass moveCat)
 {
     GF_ASSERT(moveCat < NELEMS(sMoveCategoryIconPaletteIndex));
+#ifdef SDK_PORT
+    if ((u32)moveCat >= NELEMS(sMoveCategoryIconPaletteIndex)) {
+        moveCat = CLASS_PHYSICAL;
+    }
+#endif
     return sMoveCategoryIconPaletteIndex[moveCat];
 }
 

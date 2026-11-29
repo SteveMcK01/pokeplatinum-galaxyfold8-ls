@@ -78,7 +78,9 @@ static void OpenMenu(ScriptContext *ctx, u16 isMoveTutor, Pokemon *mon, u16 *mov
 
     FieldSystem_OpenMoveReminderMenu(ctx->fieldSystem, data);
     ScriptContext_Pause(ctx, ScriptContext_WaitForApplicationExit);
+#ifndef SDK_PORT
     Heap_Free(moves);
+#endif
 }
 
 BOOL ScrCmd_220(ScriptContext *ctx)
@@ -130,6 +132,7 @@ BOOL ScrCmd_CheckLearnedReminderMove(ScriptContext *ctx)
     *destVar = data->keepOldMove == FALSE ? 0 : 0xff;
 
     MoveReminderData_Free(data);
+    *partyManagementData = NULL;
 
     return FALSE;
 }
@@ -145,6 +148,7 @@ BOOL ScrCmd_CheckLearnedTutorMove(ScriptContext *ctx)
     *destVar = data->keepOldMove == FALSE ? 0 : 0xff;
 
     MoveReminderData_Free(data);
+    *partyManagementData = NULL;
 
     return FALSE;
 }

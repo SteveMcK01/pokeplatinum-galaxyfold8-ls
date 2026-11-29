@@ -20,6 +20,16 @@ MoveReminderData *MoveReminderData_Alloc(enum HeapID heapID)
 
 void MoveReminderData_Free(MoveReminderData *data)
 {
+#ifdef SDK_PORT
+    if (data == NULL) {
+        return;
+    }
+
+    if (data->moves != NULL) {
+        Heap_Free(data->moves);
+        data->moves = NULL;
+    }
+#endif
     Heap_Free(data);
 }
 
@@ -66,12 +76,20 @@ u16 *MoveReminderData_GetMoves(Pokemon *mon, enum HeapID heapID)
                 }
 
                 if (h == j) {
+#ifdef SDK_PORT
+                    if (j >= MAX_NUMBER_REMINDER_MOVES - 1) {
+                        break;
+                    }
+#endif
                     reminderMoves[j] = levelUpMoves[i];
                     j++;
                 }
             }
         }
     }
+#ifdef SDK_PORT
+    reminderMoves[j] = LEVEL_UP_MOVESET_TERMINATOR;
+#endif
 
     Heap_Free(levelUpMoves);
 

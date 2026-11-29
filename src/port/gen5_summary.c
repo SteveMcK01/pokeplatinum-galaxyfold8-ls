@@ -8,6 +8,7 @@
 
 #include "applications/pokemon_summary_screen/main.h"
 #include "charcode_convert.h"
+#include "constants/moves.h"
 #include "gen5.h"
 #include "party.h"
 #include "pokemon.h"
@@ -104,6 +105,10 @@ void Gen5Summary_Exit(ApplicationManager *appMan)
     const enum Gen5SummaryResult result = Gen5_SummaryEnd(&sSummary);
     sActive = FALSE;
     if (result == GEN5_SUMMARY_FAILED || sFailed) {
+        if (args->mode == SUMMARY_MODE_SELECT_MOVE) {
+            args->selectedMoveSlot = LEARNED_MOVES_MAX;
+            args->returnMode = SUMMARY_RETURN_CANCEL;
+        }
         return;
     }
     // The Pokemon shown last, as the party menu's cursor goes back to it (a one-Pokemon summary keeps its slot)
@@ -111,7 +116,7 @@ void Gen5Summary_Exit(ApplicationManager *appMan)
         args->monIndex = sSummary.index;
     }
     if (args->mode == SUMMARY_MODE_SELECT_MOVE) {
-        args->selectedMoveSlot = sSummary.slot;
-        args->returnMode = result == GEN5_SUMMARY_FORGET ? SUMMARY_RETURN_SELECT : SUMMARY_RETURN_CANCEL;
+        args->selectedMoveSlot = (result == GEN5_SUMMARY_FORGET) ? sSummary.slot : LEARNED_MOVES_MAX;
+        args->returnMode = (result == GEN5_SUMMARY_FORGET) ? SUMMARY_RETURN_SELECT : SUMMARY_RETURN_CANCEL;
     }
 }

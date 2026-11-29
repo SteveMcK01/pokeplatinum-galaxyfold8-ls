@@ -82,5 +82,11 @@ u32 MoveTable_Get(MoveTable *entry, enum MoveAttribute param)
 
 static void LoadMoveEntry(int move, MoveTable *entry)
 {
+#ifdef SDK_PORT
+    if (move < 0 || move >= MAX_MOVES) {
+        memset(entry, 0, sizeof(*entry));
+        return;
+    }
+#endif
     NARC_ReadWholeMemberByIndexPair(entry, NARC_INDEX_POKETOOL__WAZA__PL_WAZA_TBL, move);
 }

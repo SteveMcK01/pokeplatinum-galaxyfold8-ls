@@ -49,6 +49,7 @@ typedef struct {
     BOOL anyTM;
     BOOL catchEmAll;
     BOOL tradeEvos;
+    BOOL tradeFossils;
     BOOL reusableTMs;
     BOOL infiniteTMs;          // any Pokemon can learn any TM or HM
     BOOL overworldWildPokemon;

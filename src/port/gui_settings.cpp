@@ -793,6 +793,9 @@ void DrawCheats()
     ConfigToggle("Trade evolutions without trading",
         "Evolves trade-only Pokemon on level-up: Lv. 36+ for Kadabra, Haunter, Machoke, and Graveler; any level-up while holding the required item (Metal Coat, Protector, Electirizer, Magmarizer, Up-Grade, Dubious Disc, Reaper Cloth, Dragon Scale, King's Rock, Deep Sea Tooth/Scale) for item trades.",
         &config->tradeEvos);
+    ConfigToggle("Trade fossils at Mining Museum",
+        "The Oreburgh Mining Museum scientist offers to trade any Fossil you have for any other Fossil in the game (Old Amber, Helix, Dome, Root, Claw, Armor, or Skull Fossil).",
+        &config->tradeFossils);
 }
 
 // --- GBA slot --------------------------------------------------------------------------------
